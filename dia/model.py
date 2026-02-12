@@ -298,7 +298,7 @@ class Dia:
                   tokens (including BOS) for each prompt in the batch.
         """
         num_channels = self.config.decoder_config.num_channels
-        audio_bos_value = self.config.bos_token_id
+        audio_bos_value = self.config.decoder_config.bos_token_id
         delay_pattern = self.config.delay_pattern
         max_delay_pattern = max(delay_pattern)
         batch_size = len(audio_prompts)
@@ -429,7 +429,7 @@ class Dia:
         """
         B = tokens_Bx1xC.shape[0] // 2
 
-        audio_eos_value = self.config.eos_token_id
+        audio_eos_value = self.config.decoder_config.eos_token_id
         logits_Bx1xCxV = self.model.decoder.decode_step(tokens_Bx1xC, dec_state, current_idx)
 
         logits_last_2BxCxV = logits_Bx1xCxV[:, -1]
@@ -489,7 +489,7 @@ class Dia:
         batch_size = generated_codes.shape[0]
         seq_length = generated_codes.shape[1]
         delay_pattern = self.config.delay_pattern
-        audio_pad_value = self.config.pad_token_id
+        audio_pad_value = self.config.decoder_config.pad_token_id
         max_delay_pattern = max(delay_pattern)
 
         revert_precomp = build_revert_indices(
@@ -637,8 +637,8 @@ class Dia:
             sequence if no audio was generated for it.
         """
         batch_size = len(text) if isinstance(text, list) else 1
-        audio_eos_value = self.config.eos_token_id
-        audio_pad_value = self.config.pad_token_id
+        audio_eos_value = self.config.decoder_config.eos_token_id
+        audio_pad_value = self.config.decoder_config.pad_token_id
         delay_pattern = self.config.delay_pattern
         max_delay_pattern = max(delay_pattern)
         delay_pattern_Cx = torch.tensor(delay_pattern, device=self.device, dtype=torch.long)
@@ -772,7 +772,7 @@ class Dia:
 
         if max_len > 0:
             num_channels = self.config.decoder_config.num_channels
-            audio_pad_value = self.config.pad_token_id
+            audio_pad_value = self.config.decoder_config.pad_token_id
             generated_codes = torch.full(
                 (batch_size, max_len, num_channels),
                 fill_value=audio_pad_value,

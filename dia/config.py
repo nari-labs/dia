@@ -77,12 +77,17 @@ class DecoderConfig(BaseModel, frozen=True):
         rope_scaling: Optional scaling factor for RoPE in the decoder.
         vocab_size: Vocabulary size for the decoder, defaults to 1028.
         num_channels: Number of channels in the decoder, defaults to 9.
+        bos_token_id: Beginning-of-sequence token ID, defaults to 1026.
+        eos_token_id: End-of-sequence token ID, defaults to 1024.
+        pad_token_id: Padding token ID, defaults to 1025.
     """
 
+    bos_token_id: int = Field(default=1026)
     cross_head_dim: int = Field(default=128, gt=0)
     cross_hidden_size: int = Field(default=1024, gt=0)
     cross_num_attention_heads: int = Field(default=16, gt=0)
     cross_num_key_value_heads: int = Field(default=16, gt=0)
+    eos_token_id: int = Field(default=1024)
     head_dim: int = Field(default=128, gt=0)
     hidden_act: str = Field(default="silu")
     hidden_size: int = Field(default=2048, gt=0)
@@ -95,6 +100,7 @@ class DecoderConfig(BaseModel, frozen=True):
     num_channels: int = Field(default=9, gt=0)
     num_hidden_layers: int = Field(default=18, gt=0)
     num_key_value_heads: int = Field(default=4, gt=0)
+    pad_token_id: int = Field(default=1025)
     rope_scaling: float | None = Field(default=None)
     rope_theta: float = Field(default=10000.0)
     vocab_size: int = Field(default=1028, gt=0)
@@ -113,9 +119,6 @@ class DiaConfig(BaseModel, frozen=True):
         initializer_range: Range for initializing weights, defaults to 0.02.
         norm_eps: Epsilon value for normalization layers, defaults to 1e-5.
         torch_dtype: Data type for model weights in PyTorch, defaults to "float32".
-        bos_token_id: Beginning-of-sequence token ID, defaults to 1026.
-        eos_token_id: End-of-sequence token ID, defaults to 1024.
-        pad_token_id: Padding token ID, defaults to 1025.
         rope_theta: Theta value for RoPE, defaults to 10000.0.
         rope_scaling: Optional scaling factor for RoPE.
         transformers_version: Version of the transformers library, defaults to "4.53.0.dev0".
@@ -124,16 +127,13 @@ class DiaConfig(BaseModel, frozen=True):
     """
 
     architectures: list[str] = Field(default_factory=lambda: ["DiaForConditionalGeneration"])
-    bos_token_id: int = Field(default=1026)
     decoder_config: DecoderConfig
     delay_pattern: list[int] = Field(default_factory=lambda: [0, 8, 9, 10, 11, 12, 13, 14, 15])
     encoder_config: EncoderConfig
-    eos_token_id: int = Field(default=1024)
     initializer_range: float = Field(default=0.02)
     is_encoder_decoder: bool = Field(default=True)
     model_type: str = Field(default="dia")
     norm_eps: float = Field(default=1e-5)
-    pad_token_id: int = Field(default=1025)
     torch_dtype: str = Field(default="float32")
     transformers_version: str = Field(default="4.53.0.dev0")
 
