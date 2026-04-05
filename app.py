@@ -1,6 +1,7 @@
 import argparse
 import contextlib
 import io
+import inspect
 import random
 import tempfile
 import time
@@ -259,6 +260,35 @@ def run_inference(
 css = """
 #col-container {max-width: 90%; margin-left: auto; margin-right: auto;}
 """
+
+
+def _split_gradio_blocks_and_launch_kwargs(**kwargs):
+    """Route Gradio styling kwargs to the API surface supported by the installed Gradio version.
+
+    Gradio 5 expects styling parameters like ``theme`` and ``css`` on ``gr.Blocks(...)``.
+    Gradio 6 moved those parameters to ``demo.launch(...)``. Detect support dynamically so
+    the app works across both versions without forcing a version pin.
+    """
+
+    blocks_params = inspect.signature(gr.Blocks.__init__).parameters
+    launch_params = inspect.signature(gr.Blocks.launch).parameters
+
+    blocks_kwargs = {}
+    launch_kwargs = {}
+
+    for key, value in kwargs.items():
+        if key in blocks_params:
+            blocks_kwargs[key] = value
+        elif key in launch_params:
+            launch_kwargs[key] = value
+
+    return blocks_kwargs, launch_kwargs
+
+
+BLOCKS_STYLE_KWARGS, LAUNCH_STYLE_KWARGS = _split_gradio_blocks_and_launch_kwargs(
+    css=css,
+    theme="gradio/dark",
+)
 # Attempt to load default text from example.txt
 default_text = "[S1] Dia is an open weights text to dialogue model. \n[S2] You get full control over scripts and voices. \n[S1] Wow. Amazing. (laughs) \n[S2] Try it now on Git hub or Hugging Face."
 example_txt_path = Path("./example.txt")
@@ -272,7 +302,7 @@ if example_txt_path.exists():
 
 
 # Build Gradio UI
-with gr.Blocks(css=css, theme="gradio/dark") as demo:
+with gr.Blocks(**BLOCKS_STYLE_KWARGS) as demo:
     gr.Markdown("# Nari Text-to-Speech Synthesis")
 
     with gr.Row(equal_height=False):
@@ -441,4 +471,4 @@ if __name__ == "__main__":
 
     # set `GRADIO_SERVER_NAME`, `GRADIO_SERVER_PORT` env vars to override default values
     # use `GRADIO_SERVER_NAME=0.0.0.0` for Docker
-    demo.launch(share=args.share)
+    demo.launch(share=args.share, **LAUNCH_STYLE_KWARGS)
