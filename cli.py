@@ -6,7 +6,7 @@ import numpy as np
 import soundfile as sf
 import torch
 
-from dia.model import Dia
+from dia.model import DEFAULT_SAMPLE_RATE, Dia
 
 
 def set_seed(seed: int):
@@ -117,22 +117,23 @@ def main():
     # Generate audio
     print("Generating audio...")
     try:
-        sample_rate = 44100  # Default assumption
-
-        output_audio = model.generate(
+        gen_kwargs = dict(
             text=args.text,
             audio_prompt=args.audio_prompt,
-            max_tokens=args.max_tokens,
             cfg_scale=args.cfg_scale,
             temperature=args.temperature,
             top_p=args.top_p,
         )
+        if args.max_tokens is not None:
+            gen_kwargs["max_tokens"] = args.max_tokens
+
+        output_audio = model.generate(**gen_kwargs)
         print("Audio generation complete.")
 
         print(f"Saving audio to {args.output}...")
         os.makedirs(os.path.dirname(args.output) or ".", exist_ok=True)
 
-        sf.write(args.output, output_audio, sample_rate)
+        sf.write(args.output, output_audio, DEFAULT_SAMPLE_RATE)
         print(f"Audio successfully saved to {args.output}")
 
     except Exception as e:

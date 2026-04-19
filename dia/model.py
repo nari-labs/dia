@@ -594,7 +594,7 @@ class Dia:
     def generate(
         self,
         text: str | list[str],
-        max_tokens: int = 3072,
+        max_tokens: int | None = None,
         cfg_scale: float = 3.0,
         temperature: float = 1.2,
         top_p: float = 0.95,
@@ -610,7 +610,8 @@ class Dia:
         Args:
             text: The input text prompt, or a list of text prompts for batch generation.
             max_tokens: The maximum number of audio tokens to generate per prompt.
-                        Defaults to the model's configured audio length if None.
+                        Defaults to the model's configured decoder max_position_embeddings
+                        if None.
             cfg_scale: The scale factor for classifier-free guidance (CFG). Higher values
                        lead to stronger guidance towards the text prompt.
             temperature: The temperature for sampling. Higher values increase randomness.
@@ -637,6 +638,8 @@ class Dia:
             sequence if no audio was generated for it.
         """
         batch_size = len(text) if isinstance(text, list) else 1
+        if max_tokens is None:
+            max_tokens = self.config.decoder_config.max_position_embeddings
         audio_eos_value = self.config.eos_token_id
         audio_pad_value = self.config.pad_token_id
         delay_pattern = self.config.delay_pattern
