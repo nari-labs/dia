@@ -637,6 +637,8 @@ class Dia:
             sequence if no audio was generated for it.
         """
         batch_size = len(text) if isinstance(text, list) else 1
+        if max_tokens is None:
+            max_tokens = self.config.decoder_config.max_position_embeddings
         audio_eos_value = self.config.eos_token_id
         audio_pad_value = self.config.pad_token_id
         delay_pattern = self.config.delay_pattern
