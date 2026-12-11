@@ -594,7 +594,7 @@ class Dia:
     def generate(
         self,
         text: str | list[str],
-        max_tokens: int = 3072,
+        max_tokens: int | None = 3072,
         cfg_scale: float = 3.0,
         temperature: float = 1.2,
         top_p: float = 0.95,
@@ -635,8 +635,18 @@ class Dia:
             If a list of text prompts was provided, returns a list of NumPy arrays,
             each corresponding to a prompt in the input list. Returns None for a
             sequence if no audio was generated for it.
+
+        Raises:
+            ValueError: If `max_tokens` exceeds the decoder's maximum audio length.
         """
         batch_size = len(text) if isinstance(text, list) else 1
+        max_audio_len = self.config.decoder_config.max_position_embeddings
+        if max_tokens is None:
+            max_tokens = max_audio_len
+        elif max_tokens > max_audio_len:
+            raise ValueError(
+                f"max_tokens ({max_tokens}) exceeds the model's maximum audio length ({max_audio_len} tokens)."
+            )
         audio_eos_value = self.config.eos_token_id
         audio_pad_value = self.config.pad_token_id
         delay_pattern = self.config.delay_pattern
