@@ -13,6 +13,10 @@
 <a href="https://huggingface.co/spaces/nari-labs/Dia-1.6B"><img src="https://huggingface.co/datasets/huggingface/badges/resolve/main/open-in-hf-spaces-lg-dark.svg" alt="Space on HuggingFace" height=38></a>
 </p>
 
+<p align="center">
+  <b>English</b> · <a href="https://github.com/nari-labs/dia/blob/main/README.zh.md">简体中文</a>
+</p>
+
 Dia is a 1.6B parameter text to speech model created by Nari Labs.
 
 **UPDATE 🤗(06/27)**: Dia is now available through [Hugging Face Transformers](https://github.com/huggingface/transformers)!
