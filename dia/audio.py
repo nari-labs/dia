@@ -103,17 +103,15 @@ def build_revert_indices(B: int, T: int, C: int, delay_pattern: tp.List[int]) ->
     t_idx_BT1 = torch.broadcast_to(torch.arange(T, device=device).unsqueeze(0), [B, T])
     t_idx_BT1 = t_idx_BT1.unsqueeze(-1)
 
-    t_idx_BxTxC = torch.minimum(
-        t_idx_BT1 + delay_arr.view(1, 1, C),
-        torch.tensor(T - 1, device=device),
-    )
+    t_idx_BxTxC = t_idx_BT1 + delay_arr.view(1, 1, C)
+    t_clamped_BxTxC = torch.clamp(t_idx_BxTxC, 0, T - 1)
     b_idx_BxTxC = torch.broadcast_to(torch.arange(B, device=device).view(B, 1, 1), [B, T, C])
     c_idx_BxTxC = torch.broadcast_to(torch.arange(C, device=device).view(1, 1, C), [B, T, C])
 
     indices_BTCx3 = torch.stack(
         [
             b_idx_BxTxC.reshape(-1),
-            t_idx_BxTxC.reshape(-1),
+            t_clamped_BxTxC.reshape(-1),
             c_idx_BxTxC.reshape(-1),
         ],
         axis=1,
